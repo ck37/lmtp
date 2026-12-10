@@ -1,5 +1,15 @@
 #' @importFrom nnls nnls
-run_ensemble <- function(data, y, learners, outcome_type, id, folds) {
+# `weights` are the sampling weights of the rows of `data`. They are passed to the
+# learners and to the meta-learner as observation weights, so that the fitted
+# models describe the population the sample was drawn from, not the sample.
+run_ensemble <- function(data, y, learners, outcome_type, id, folds, weights = NULL) {
+  if (is.null(weights)) {
+    weights <- rep(1, nrow(data))
+  }
+  if (length(weights) != nrow(data)) {
+    cli::cli_abort("Internal error: {length(weights)} weights for {nrow(data)} rows of training data.")
+  }
+
   n_ids <- length(unique(data[[id]]))
   if (folds > n_ids) {
     cli::cli_abort(
@@ -14,6 +24,7 @@ run_ensemble <- function(data, y, learners, outcome_type, id, folds) {
   fit <- SuperLearner::SuperLearner(
     Y, X, family = family[[1]], SL.library = learners,
     id = data[[id]], method = "method.NNLS",
+    obsWeights = weights,
     env = environment(SuperLearner::SuperLearner),
     cvControl = cv_control
   )

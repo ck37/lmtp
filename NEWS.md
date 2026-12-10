@@ -6,6 +6,7 @@
 
 - Fixes bug where clustered cross-fitting folds are silently disabled and the package returns row-level V-fold CV instead (see issue \#188).
 - TMLE fluctutation step was using training data and not validation data resulting in EIF not being mean zero.
+- Sampling weights are now passed to the learners as observation weights. Before, `weights` entered only the targeting step and the final average, and the outcome and treatment models were fitted to the unweighted sample. That biases the estimate when the weights depend on the outcome, as in a case-control sample, and most when the sampling fraction also differs between treatment groups.
 - `fits_r`/`fits_m` changed to `fits_treatment`/`fits_outcome`.
 
 ### General

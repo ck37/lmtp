@@ -27,6 +27,7 @@ cf_density_ratios <- function(task, learners, mtp, control, pb) {
 estimate_density_ratios <- function(task, fold, learners, mtp, control, pb) {
   natural <- get_folded_data(task$natural, task$folds, fold)
   shifted <- get_folded_data(task$shifted, task$folds, fold)
+  weights <- get_folded_data(task$weights, task$folds, fold)$train
 
   density_ratios <- matrix(nrow = nrow(natural$valid), ncol = task$time_horizon)
   learner_summaries <- vector("list", task$time_horizon)
@@ -47,7 +48,7 @@ estimate_density_ratios <- function(task, fold, learners, mtp, control, pb) {
 
     fit <- run_ensemble(stacked[i, vars], "..i..lmtp_stack_indicator",
                         learners, "binomial", id,
-                        cvfolds)
+                        cvfolds, rep(weights, 2)[i])
 
     learner_summaries[[time]] <- summary(fit, time, fold)
 

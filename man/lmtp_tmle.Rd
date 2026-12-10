@@ -101,7 +101,10 @@ of the outcome regression. Default is \code{"SL.glm"}.
 The number of folds to be used for cross-fitting.}
 
 \item{weights}{[\code{numeric(nrow(data))}]\cr
-An optional vector containing known survey sampling weights.}
+An optional vector containing known sampling weights (for example survey
+weights, or the inverse sampling fractions of a case-control sample). The
+weights are passed to the learners as observation weights and are used in
+the estimate and its standard error.}
 
 \item{control}{[\code{list()}]\cr
 Output of \code{lmtp_control()}.}

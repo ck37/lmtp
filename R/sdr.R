@@ -69,7 +69,7 @@ estimate_sdr <- function(task, fold, density_ratios, learners, control, progress
     fit <- run_ensemble(
       natural_train[i, vars], Y, learners,
       ifelse(time != time_horizon, "continuous", task$outcome_type),
-      id, cvfolds
+      id, cvfolds, weights$train[i]
     )
 
     learner_summaries[[time]] <- summary(fit, time, fold)

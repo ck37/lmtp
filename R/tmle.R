@@ -21,7 +21,9 @@ estimate_tmle <- function(task, fold, density_ratios, learners, control, progres
   natural <- get_folded_data(task$natural, task$folds, fold)
   shifted <- get_folded_data(task$shifted, task$folds, fold)
   densrat <- get_folded_data(density_ratios, task$folds, fold)
-  weights <- task$weights[task$folds[[fold]]$validation_set]
+  weights <- get_folded_data(task$weights, task$folds, fold)
+  weights_train <- weights$train
+  weights_valid <- weights$valid
 
   # Caching
   time_horizon <- task$time_horizon
@@ -64,7 +66,7 @@ estimate_tmle <- function(task, fold, density_ratios, learners, control, progres
     fit <- run_ensemble(
       natural_train[i, vars], Y, learners,
       ifelse(time != time_horizon, "continuous", task$outcome_type),
-      id, cvfolds
+      id, cvfolds, weights_train[i]
     )
 
     learner_summaries[[time]] <- summary(fit, time, fold)
@@ -97,7 +99,7 @@ estimate_tmle <- function(task, fold, density_ratios, learners, control, progres
 
     fit <- fluc(pred_shifted_valid[i_valid, time + 1], 
                 pred_natural_valid[i_valid, time], 
-                densrat_valid[i_valid, time] * weights[i_valid])
+                densrat_valid[i_valid, time] * weights_valid[i_valid])
 
     natural_train[ip, Y] <- update(fit, pred_shifted_train[ip, time])
 

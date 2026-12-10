@@ -61,7 +61,10 @@
 #' @param folds \[\code{integer(1)}\]\cr
 #'  The number of folds to be used for cross-fitting.
 #' @param weights \[\code{numeric(nrow(data))}\]\cr
-#'  An optional vector containing known survey sampling weights.
+#'  An optional vector containing known sampling weights (for example survey
+#'  weights, or the inverse sampling fractions of a case-control sample). The
+#'  weights are passed to the learners as observation weights and are used in
+#'  the estimate and its standard error.
 #' @param control \[\code{list()}\]\cr
 #'  Output of \code{lmtp_control()}.
 #'
@@ -215,7 +218,10 @@ lmtp_tmle <- function(data, trt, outcome, baseline = NULL, time_vary = NULL,
 #' @param folds \[\code{integer(1)}\]\cr
 #'  The number of folds to be used for cross-fitting.
 #' @param weights \[\code{numeric(nrow(data))}\]\cr
-#'  An optional vector containing known survey sampling weights.
+#'  An optional vector containing known sampling weights (for example survey
+#'  weights, or the inverse sampling fractions of a case-control sample). The
+#'  weights are passed to the learners as observation weights and are used in
+#'  the estimate and its standard error.
 #' @param control \[\code{list()}\]\cr
 #'  Output of \code{lmtp_control()}.
 #'

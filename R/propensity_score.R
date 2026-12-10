@@ -32,6 +32,7 @@ cf_propensity_score <- function(task, learners_trt, learners_cens, control, prog
 estimate_propensity_score <- function(task, fold, learners_trt, learners_cens, control, progress_bar) {
   time_horizon <- task$time_horizon
   data <- get_folded_data(task$natural, task$folds, fold)
+  weights <- get_folded_data(task$weights, task$folds, fold)$train
   levels <- task$levels()
   number_levels <- length(levels)
 
@@ -83,7 +84,8 @@ estimate_propensity_score <- function(task, fold, learners_trt, learners_cens, c
       if (!is.null(this_censoring)) {
         fit <- run_ensemble(
           train[i, c(vars, this_treatment, this_censoring)], this_censoring,
-          learners_cens, "binomial", "..i..lmtp_id", control$.learners_trt_folds
+          learners_cens, "binomial", "..i..lmtp_id", control$.learners_trt_folds,
+          weights[i]
         )
 
         learner_cens_summary <- rbind(learner_cens_summary, summary(fit, time, fold))
@@ -105,7 +107,8 @@ estimate_propensity_score <- function(task, fold, learners_trt, learners_cens, c
       fit <- run_ensemble(
         train_ohe[i, c(vars, this_treatment)],
         this_treatment,
-        learners_trt, "binomial", idvar, control$.learners_trt_folds
+        learners_trt, "binomial", idvar, control$.learners_trt_folds,
+        weights[i]
       )
       propensity_scores[iv, this_level, time] <- predict(fit, valid[iv, vars, drop = FALSE])
 
@@ -122,7 +125,8 @@ estimate_propensity_score <- function(task, fold, learners_trt, learners_cens, c
     if (!is.null(this_censoring)) {
       fit <- run_ensemble(
         train[i, c(vars, this_treatment, this_censoring)], this_censoring,
-        learners_cens, "binomial", "..i..lmtp_id", control$.learners_trt_folds
+        learners_cens, "binomial", "..i..lmtp_id", control$.learners_trt_folds,
+        weights[i]
       )
 
       # Add fit summary
